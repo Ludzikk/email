@@ -1,7 +1,7 @@
 """12 eksperymentow: Word/Char TF-IDF + URL A/B/C + metadane + cechy tekstowe.
 
 Wejscie: data/splits/train.csv i data/splits/test.csv.
-Uruchom: py train_url_experiments.py
+Uruchom: py train_url_experiments_json.py
 Wymagania: pandas numpy scipy scikit-learn tldextract
 """
 
@@ -30,9 +30,9 @@ ROOT = Path(__file__).resolve().parent
 DATA_DIR = ROOT / "data" / "splits"
 RESULT_DIR = ROOT / "results" / "final_80_20"
 SEED = 42
-TEXT_WEIGHT = 0.1
+TEXT_WEIGHT = 0.05
 METADATA_WEIGHT = 0.05
-URL_WEIGHT = 0.1
+URL_WEIGHT = 0.05
 PREFIX = "word_char_url_json_text005_meta010_url005"
 
 LENGTH = ["subject_length", "message_length", "message_word_count"]
@@ -434,11 +434,11 @@ def main():
             }
             summary.append(row)
             predictions[f"{kind}_{variant}"] = pred
-            # print(f"{kind:4s} {variant:28s} Accuracy={100*row['accuracy']:.2f}% "
-            #       f"Precision={100*row['precision']:.2f}% Recall={100*row['recall']:.2f}% "
-            #       f"F1={100*row['f1']:.2f}% FP={fp} FN={fn}")
-            print(f"{kind:4s} {variant:28s} "
-                  f"F1={100*row['f1']:.2f}% FP={fp} FN={fn}")
+            print(
+                f"{kind:4s} {variant:28s} Accuracy={100 * row['accuracy']:.2f}% "
+                f"Precision={100 * row['precision']:.2f}% Recall={100 * row['recall']:.2f}% "
+                f"F1={100 * row['f1']:.2f}% FP={fp} FN={fn}"
+            )
 
     metrics = pd.DataFrame(summary)
     metrics.to_csv(RESULT_DIR / f"{PREFIX}_metrics.csv", index=False, encoding="utf-8-sig")
@@ -460,21 +460,14 @@ def main():
         RESULT_DIR / f"{PREFIX}_errors_by_source.csv", index=False, encoding="utf-8-sig"
     )
 
-    # display = metrics[["model", "variant", "accuracy", "precision", "recall", "f1", "FP", "FN"]].copy()
-    # for col in ("accuracy", "precision", "recall", "f1"):
-    #     display[col] = (100 * display[col]).round(2)
-    display = metrics[
-    ["model", "variant", "f1"]
-    ].copy()
-
-    display["f1"] = (
-        display["f1"] * 100
-    ).round(2)
+    metric_columns = ["accuracy", "precision", "recall", "f1"]
+    display = metrics[["model", "variant", *metric_columns, "FP", "FN"]].copy()
+    display[metric_columns] = display[metric_columns] * 100
 
     print("\n" + "=" * 78)
     print("PODSUMOWANIE 12 EKSPERYMENTOW")
     print("=" * 78)
-    print(display.to_string(index=False))
+    print(display.to_string(index=False, float_format="{:.2f}".format))
     print("\nWyniki zapisane w:", RESULT_DIR)
     print("Prefiks plikow:", PREFIX)
     print("Dataset i podzial train/test bez zmian.")

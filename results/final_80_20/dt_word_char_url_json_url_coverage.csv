@@ -1,0 +1,17 @@
+﻿split,source,label,messages,messages_with_url,detected_urls_total,mean_urls_per_message,messages_without_url,messages_with_url_pct
+test,enron,0,149,22,42,0.282,127,14.77
+test,nazario_2018,1,43,40,206,4.791,3,93.02
+test,nazario_2019,1,45,43,284,6.311,2,95.56
+test,nazario_2020,1,23,22,80,3.478,1,95.65
+test,nazario_2021,1,16,15,47,2.938,1,93.75
+test,nazario_2024,1,73,70,342,4.685,3,95.89
+test,nazario_2025,1,92,87,347,3.772,5,94.57
+test,spamassassin_ham,0,143,135,379,2.65,8,94.41
+train,enron,0,579,78,330,0.57,501,13.47
+train,nazario_2018,1,195,187,796,4.082,8,95.9
+train,nazario_2019,1,154,151,1115,7.24,3,98.05
+train,nazario_2020,1,115,110,452,3.93,5,95.65
+train,nazario_2021,1,74,66,213,2.878,8,89.19
+train,nazario_2024,1,286,264,1197,4.185,22,92.31
+train,nazario_2025,1,341,307,1196,3.507,34,90.03
+train,spamassassin_ham,0,586,507,1545,2.637,79,86.52

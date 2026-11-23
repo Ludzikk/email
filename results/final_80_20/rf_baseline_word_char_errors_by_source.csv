@@ -1,0 +1,17 @@
+﻿model,variant,source,messages,FP,FN
+Word,bazowy_subject_body,enron,149,2,0
+Word,bazowy_subject_body,nazario_2018,43,0,0
+Word,bazowy_subject_body,nazario_2019,45,0,0
+Word,bazowy_subject_body,nazario_2020,23,0,1
+Word,bazowy_subject_body,nazario_2021,16,0,1
+Word,bazowy_subject_body,nazario_2024,73,0,1
+Word,bazowy_subject_body,nazario_2025,92,0,3
+Word,bazowy_subject_body,spamassassin_ham,143,2,0
+Char,bazowy_subject_body,enron,149,4,0
+Char,bazowy_subject_body,nazario_2018,43,0,1
+Char,bazowy_subject_body,nazario_2019,45,0,0
+Char,bazowy_subject_body,nazario_2020,23,0,2
+Char,bazowy_subject_body,nazario_2021,16,0,1
+Char,bazowy_subject_body,nazario_2024,73,0,1
+Char,bazowy_subject_body,nazario_2025,92,0,3
+Char,bazowy_subject_body,spamassassin_ham,143,0,0

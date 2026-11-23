@@ -1,0 +1,17 @@
+﻿split,source,label,messages,detected_urls_total,stored_url_count_available_rows,stored_url_count_presence_mismatches,stored_url_count_exact_count_mismatches,stored_urls_json_count_available_rows,stored_urls_json_count_presence_mismatches,stored_urls_json_count_exact_count_mismatches
+test,enron,0,149,42,149,0,0,149,0,0
+test,nazario_2018,1,43,206,43,0,0,43,0,0
+test,nazario_2019,1,45,284,45,0,0,45,0,0
+test,nazario_2020,1,23,80,23,0,0,23,0,0
+test,nazario_2021,1,16,47,16,0,0,16,0,0
+test,nazario_2024,1,73,342,73,0,0,73,0,0
+test,nazario_2025,1,92,347,92,0,0,92,0,0
+test,spamassassin_ham,0,143,379,143,0,0,143,0,0
+train,enron,0,579,330,579,0,0,579,0,0
+train,nazario_2018,1,195,796,195,0,0,195,0,0
+train,nazario_2019,1,154,1115,154,0,1,154,0,1
+train,nazario_2020,1,115,452,115,0,0,115,0,0
+train,nazario_2021,1,74,213,74,0,0,74,0,0
+train,nazario_2024,1,286,1197,286,0,0,286,0,0
+train,nazario_2025,1,341,1196,341,0,1,341,0,1
+train,spamassassin_ham,0,586,1545,586,0,0,586,0,0

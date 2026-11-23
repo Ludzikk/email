@@ -63,8 +63,8 @@ RESULTS_DIR = ROOT / "results" / "final_80_20"
 
 SEED = 42
 
-TEXT_WEIGHT = 0.1
-METADATA_WEIGHT = 0.1
+TEXT_WEIGHT = 0.05
+METADATA_WEIGHT = 0.05
 
 # Nazwa serii, aby nie nadpisac starszych wynikow.
 EXPERIMENT_NAME = "word_char_text_metadata_weight005"

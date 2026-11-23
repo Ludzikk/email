@@ -1,0 +1,17 @@
+﻿split,source,messages,sender_available,receiver_available
+train,nazario_2019,154,147,137
+train,spamassassin_ham,586,586,548
+train,nazario_2024,286,285,279
+train,nazario_2025,341,338,325
+train,nazario_2018,195,191,174
+train,nazario_2021,74,74,72
+train,enron,579,579,560
+train,nazario_2020,115,112,109
+test,nazario_2025,92,90,88
+test,nazario_2024,73,73,72
+test,enron,149,149,144
+test,spamassassin_ham,143,143,139
+test,nazario_2019,45,44,43
+test,nazario_2018,43,43,38
+test,nazario_2020,23,23,21
+test,nazario_2021,16,16,15

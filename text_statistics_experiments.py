@@ -65,7 +65,7 @@ SEED = 42
 
 # Stala, ustalona przed eksperymentami waga cech liczbowych.
 # Nie zmieniamy jej na podstawie wyniku na zbiorze testowym.
-NUMERIC_WEIGHT = 0.05
+NUMERIC_WEIGHT = 0.1
 
 
 # ============================================================

@@ -6,9 +6,9 @@ Wejscie:
   data/processed/nazario_processed.csv
   data/raw/extra/SpamAssasin.csv
 
-Wyjscie: data/final_80_20/{combined,train,test}.csv
-Podzial 80/20, bez walidacji i backupow. XLSX to tylko kopie pogladowe.
-Uruchomienie: py build_datasets.py
+Wyjscie: data/splits/{combined,train,test}.csv i kopie w data/xlsx/.
+Rowny rozklad etykiet w kazdym pliku, z podzialem train/test okolo 80/20.
+Uruchomienie: py build_dataset.py
 """
 from pathlib import Path
 from email.utils import getaddresses
@@ -16,6 +16,7 @@ from urllib.parse import urlsplit
 import ipaddress
 import hashlib
 import json
+from math import ceil
 import re
 
 import pandas as pd
@@ -27,7 +28,6 @@ SPAMASSASSIN_FILE = ROOT / "data" / "raw" / "extra" / "SpamAssasin.csv"
 OUTPUT = ROOT / "data" / "splits"
 SEED = 42
 TEST_SIZE = 0.20
-HAM_TO_PHISHING_RATIO = 1.5  # ok. 60% ham / 40% phishing; None = wszystkie ham
 BASIC = ["sender", "receiver", "reply_to", "subject", "message", "label", "source"]
 URL_RE = re.compile(r"(?i)\b(?:https?://|www\.)[^\s<>\"'\]\[(){}]+")
 SURROGATES = re.compile("[\ud800-\udfff]")
@@ -150,13 +150,7 @@ def from_spamassassin():
     return df
 
 
-def select_ham(ham, phishing_count):
-    if HAM_TO_PHISHING_RATIO is None:
-        return ham
-    target = round(phishing_count * HAM_TO_PHISHING_RATIO)
-    if len(ham) < target:
-        raise ValueError(f"Za malo legalnych maili do 60/40: potrzeba {target}, jest {len(ham)}")
-
+def select_ham(ham, target):
     # Zachowaj mniej wiecej polowe Enron i polowe SpamAssassin
     # (jesli oba zrodla maja wystarczajaco duzo rekordow).
     enron = ham.loc[ham["source"].eq("enron")]
@@ -200,13 +194,19 @@ def main():
 
     ham = data.loc[data["label"].eq(0)]
     phish = data.loc[data["label"].eq(1)]
-    if len(ham) < 2 or len(phish) < 2:
+    per_label = min(len(ham), len(phish))
+    if per_label < 2:
         raise ValueError("Za malo danych ktorejs klasy")
-    selected_ham = select_ham(ham, len(phish))
+    selected_ham = select_ham(ham, per_label)
+    if len(phish) > per_label:
+        phish = phish.sample(n=per_label, random_state=SEED)
     combined = pd.concat([selected_ham, phish], ignore_index=True)
     combined = combined.sample(frac=1, random_state=SEED).reset_index(drop=True)
+
+    # Zaokraglij rozmiar testu dla kazdej klasy, aby obie czesci mialy proporcje 50/50.
+    test_count = 2 * ceil(per_label * TEST_SIZE)
     train, test = train_test_split(
-        combined, test_size=TEST_SIZE, stratify=combined["label"], random_state=SEED
+        combined, test_size=test_count, stratify=combined["label"], random_state=SEED
     )
     train, test = train.reset_index(drop=True), test.reset_index(drop=True)
 
@@ -272,7 +272,7 @@ def main():
             preview.to_excel(path, index=False, sheet_name="Wiadomosci", engine="openpyxl")
             print(f"Excel: {path}")
 
-    print("Gotowe: Enron + Nazario + legalne SpamAssassin, tylko split 80/20.")
+    print("Gotowe: Enron + Nazario + legalne SpamAssassin, etykiety 50/50, train/test okolo 80/20.")
     print("Uwaga: pola MIME i naglowki niedostepne w SpamAssassin pozostaja puste.")
     print("Do modelu metadanych stosuj wspolne cechy z metadata_features.py,")
     print("a nie puste naglowki techniczne i nie kolumne source.")
