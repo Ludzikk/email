@@ -69,6 +69,7 @@ def run_experiments(
     feature_groups=None, diagnostics=None, classifier=None,
     classifier_title="Random Forest",
     reported_parameters=("n_estimators", "max_features", "random_state"),
+    importance_report=None, explain_model=None,
 ):
     if classifier is None:
         classifier = RandomForestClassifier(
@@ -89,6 +90,7 @@ def run_experiments(
     })
     results = []
     errors = []
+    importances = []
 
     print(f"{classifier_title} | Word i Char TF-IDF | {2 * len(variants)} eksperymentow")
     print(f"Train: {len(train)} | Test: {len(test)} | Tekst: subject + message")
@@ -136,14 +138,26 @@ def run_experiments(
                 f"F1={row['f1']:.2%} FP={fp} FN={fn}",
                 flush=True,
             )
+            if importance_report is not None or explain_model is not None:
+                # The feature order matches the TF-IDF and numeric blocks in combine_features.
+                feature_names = list(vectorizer.get_feature_names_out())
+                for group in columns:
+                    feature_names.extend(group)
+                if importance_report is not None:
+                    importances.append(importance_report(fitted, feature_names, kind, variant))
+                if explain_model is not None:
+                    explain_model(fitted, x_test, feature_names, kind, variant)
 
     metrics = pd.DataFrame(results)
-    save_reports(prefix, {
+    reports = {
         **(diagnostics or {}),
         "predictions": predictions,
         "errors_by_source": pd.concat(errors, ignore_index=True),
         "metrics": metrics,
-    })
+    }
+    if importances:
+        reports["feature_importance"] = pd.concat(importances, ignore_index=True)
+    save_reports(prefix, reports)
     display = metrics[["model", "variant", *METRIC_COLUMNS, "FP", "FN"]].copy()
     display[METRIC_COLUMNS] = display[METRIC_COLUMNS] * 100
     print(f"\nPODSUMOWANIE {len(metrics)} EKSPERYMENTOW {classifier_title.upper()}")

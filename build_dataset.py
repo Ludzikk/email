@@ -7,8 +7,11 @@ Wejscie:
   data/raw/extra/SpamAssasin.csv
 
 Wyjscie: data/splits/{combined,train,test}.csv i kopie w data/xlsx/.
+Kolumna source w zbiorze jest zapisywana w kopiach XLSX.
 Rowny rozklad etykiet w kazdym pliku, z podzialem train/test okolo 80/20.
-Uruchomienie: py build_dataset.py
+W temacie i tresci usuwany jest adres odbiorcy korpusu Nazario.
+Z tresci usuwane sa tez cale slowa monkey, enron i 2002.
+Uruchomienie: python build_dataset.py
 """
 from pathlib import Path
 from email.utils import getaddresses
@@ -31,6 +34,12 @@ TEST_SIZE = 0.20
 BASIC = ["sender", "receiver", "reply_to", "subject", "message", "label", "source"]
 URL_RE = re.compile(r"(?i)\b(?:https?://|www\.)[^\s<>\"'\]\[(){}]+")
 SURROGATES = re.compile("[\ud800-\udfff]")
+CORPUS_RECIPIENT = re.compile(
+    r"(?<![\w.+-])jose\s*@\s*monkey\.org(?![\w-]|\.[\w-])", re.IGNORECASE
+)
+BODY_COLUMNS = ("message", "msg", "body", "body_plain", "body_html", "body_html_visible")
+TEXT_COLUMNS = ("subject", *BODY_COLUMNS)
+BODY_WORDS = re.compile(r"\b(?:monkey|enron|2002)\b", re.IGNORECASE)
 
 
 def clean_string(value):
@@ -43,6 +52,48 @@ def normalized(value):
 
 def fingerprint(value):
     return hashlib.sha256(normalized(value).encode("utf-8")).hexdigest()
+
+
+def uppercase_ratio(text):
+    letters = sum(ch.isalpha() for ch in text)
+    return round(sum(ch.isupper() for ch in text) / max(1, letters), 6)
+
+
+def remove_text_matches(frame, columns, pattern, log_label):
+    changed_text = {}
+    for column in columns:
+        if column not in frame:
+            continue
+        original = frame[column]
+        cleaned = original.map(lambda text: pattern.sub(" ", text))
+        changed = original.ne(cleaned)
+        if changed.any():
+            values = cleaned.loc[changed].str.strip()
+            frame.loc[changed, column] = values
+            changed_text[column] = values
+            print(f"[{log_label}] {column}: oczyszczono {len(values)} rekordow")
+
+    text_stats = {}
+    if "subject" in changed_text:
+        text_stats["subject_length"] = changed_text["subject"].str.len()
+    if "message" in changed_text:
+        message = changed_text["message"]
+        text_stats.update(
+            message_length=message.str.len(),
+            message_word_count=message.str.split().str.len(),
+            uppercase_ratio=message.map(uppercase_ratio),
+        )
+    for column, values in text_stats.items():
+        if column in frame:
+            frame.loc[values.index, column] = values.astype(frame[column].dtype)
+
+
+def remove_corpus_recipient(frame):
+    remove_text_matches(frame, TEXT_COLUMNS, CORPUS_RECIPIENT, "ADRES KORPUSU")
+
+
+def remove_body_words(frame):
+    remove_text_matches(frame, BODY_COLUMNS, BODY_WORDS, "SLOWA W TRESCI")
 
 
 def read_processed(filename, expected_label):
@@ -108,9 +159,7 @@ def from_spamassassin():
     df["message_word_count"] = df["message"].str.split().str.len()
     df["exclamation_count"] = df["message"].str.count("!")
     df["question_count"] = df["message"].str.count(r"\?")
-    df["uppercase_ratio"] = df["message"].map(
-        lambda s: round(sum(c.isupper() for c in s) / max(1, sum(c.isalpha() for c in s)), 6)
-    )
+    df["uppercase_ratio"] = df["message"].map(uppercase_ratio)
 
     urls = df["message"].map(lambda s: list(dict.fromkeys(URL_RE.findall(s))))
     df["urls_json"] = urls.map(lambda arr: json.dumps(arr, ensure_ascii=False))
@@ -202,6 +251,9 @@ def main():
         phish = phish.sample(n=per_label, random_state=SEED)
     combined = pd.concat([selected_ham, phish], ignore_index=True)
     combined = combined.sample(frac=1, random_state=SEED).reset_index(drop=True)
+    # Czyszczenie po deduplikacji zachowuje dobor rekordow do eksperymentu.
+    remove_corpus_recipient(combined)
+    remove_body_words(combined)
 
     # Zaokraglij rozmiar testu dla kazdej klasy, aby obie czesci mialy proporcje 50/50.
     test_count = 2 * ceil(per_label * TEST_SIZE)
@@ -249,7 +301,7 @@ def main():
 
     for name, frame in (("combined", combined), ("train", train), ("test", test)):
         path = OUTPUT / f"{name}.csv"
-        frame.to_csv(path, index=False, encoding="utf-8-sig")
+        frame.drop(columns="source").to_csv(path, index=False, encoding="utf-8-sig")
         counts = frame["label"].value_counts().to_dict()
         print(f"{name}: {len(frame)}; legalne={counts.get(0, 0)}, phishing={counts.get(1, 0)} -> {path}")
         print("  Zrodla:", frame["source"].value_counts().to_dict())

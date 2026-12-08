@@ -1,5 +1,6 @@
 """LightGBM: Word i Char TF-IDF + dlugosc, styl i wszystkie statystyki.
 
+Wykres waznosci cech w folderze wykresy pokazuje wariant C_wszystkie.
 Uruchomienie: python train_lgbm_text_statistics.py
 """
 from train_lgbm_baseline import run_experiments

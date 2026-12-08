@@ -1,5 +1,6 @@
 """LightGBM: 20 eksperymentow Word/Char TF-IDF + tekst i metadane adresowe.
 
+Wykres waznosci cech w folderze wykresy pokazuje wariant meta_C_all_tekstowe.
 Uruchomienie: python train_lgbm_metadata_experiments.py
 """
 from train_lgbm_baseline import run_experiments

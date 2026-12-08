@@ -19,7 +19,7 @@
 17,nazario_2024,1,1,1
 18,spamassassin_ham,0,0,0
 19,enron,0,0,0
-20,enron,0,1,1
+20,enron,0,1,0
 21,spamassassin_ham,0,0,0
 22,enron,0,0,0
 23,spamassassin_ham,0,0,0
@@ -87,7 +87,7 @@
 85,nazario_2025,1,1,1
 86,enron,0,0,0
 87,enron,0,0,0
-88,enron,0,1,0
+88,enron,0,0,0
 89,nazario_2018,1,1,1
 90,nazario_2024,1,1,1
 91,enron,0,0,0
@@ -159,7 +159,7 @@
 157,nazario_2025,1,1,1
 158,spamassassin_ham,0,0,0
 159,enron,0,0,0
-160,nazario_2024,1,0,0
+160,nazario_2024,1,1,1
 161,nazario_2024,1,1,1
 162,nazario_2018,1,1,1
 163,enron,0,0,0
@@ -276,7 +276,7 @@
 274,spamassassin_ham,0,0,0
 275,nazario_2019,1,1,1
 276,nazario_2025,1,1,1
-277,nazario_2019,1,1,1
+277,nazario_2019,1,0,1
 278,nazario_2025,1,1,1
 279,nazario_2025,1,1,1
 280,enron,0,0,0
@@ -409,7 +409,7 @@
 407,nazario_2025,1,1,1
 408,spamassassin_ham,0,0,0
 409,enron,0,0,0
-410,nazario_2019,1,1,1
+410,nazario_2019,1,1,0
 411,nazario_2018,1,1,1
 412,nazario_2018,1,1,1
 413,enron,0,0,0
@@ -417,12 +417,12 @@
 415,enron,0,0,0
 416,nazario_2025,1,1,1
 417,enron,0,0,0
-418,nazario_2018,1,0,0
+418,nazario_2018,1,1,1
 419,enron,0,0,0
 420,nazario_2025,1,1,1
 421,enron,0,0,0
 422,enron,0,0,0
-423,nazario_2025,1,1,0
+423,nazario_2025,1,1,1
 424,spamassassin_ham,0,0,0
 425,nazario_2024,1,1,1
 426,nazario_2025,1,1,1
@@ -518,7 +518,7 @@
 516,spamassassin_ham,0,0,0
 517,spamassassin_ham,0,0,0
 518,nazario_2024,1,1,1
-519,nazario_2018,1,1,1
+519,nazario_2018,1,1,0
 520,nazario_2019,1,1,1
 521,spamassassin_ham,0,0,0
 522,nazario_2019,1,1,1
@@ -556,7 +556,7 @@
 554,nazario_2025,1,1,1
 555,nazario_2018,1,1,1
 556,spamassassin_ham,0,0,0
-557,nazario_2025,1,0,0
+557,nazario_2025,1,0,1
 558,nazario_2025,1,1,1
 559,enron,0,0,0
 560,nazario_2021,1,1,1

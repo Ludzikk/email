@@ -51,6 +51,8 @@ from sklearn.metrics import (
     confusion_matrix,
 )
 
+from split_io import read_split_csv
+
 
 # ============================================================
 # KONFIGURACJA
@@ -194,12 +196,7 @@ def load_split(name):
             f"Brak pliku: {path}"
         )
 
-    df = pd.read_csv(
-        path,
-        encoding="utf-8-sig",
-        keep_default_na=False,
-        low_memory=False,
-    )
+    df = read_split_csv(path)
 
     required = {
         "subject",

@@ -4,7 +4,8 @@ import json
 
 import pandas as pd
 
-from train_url_experiments import parse_urls
+from split_io import read_split_csv
+from train_url_experiments_json import parse_urls
 
 
 ROOT = Path(__file__).resolve().parent
@@ -25,12 +26,7 @@ def decode_urls(value):
 records = []
 
 for split in ("train", "test"):
-    df = pd.read_csv(
-        DATA_DIR / f"{split}.csv",
-        encoding="utf-8-sig",
-        keep_default_na=False,
-        low_memory=False,
-    )
+    df = read_split_csv(DATA_DIR / f"{split}.csv")
 
     for row_number, row in df.iterrows():
         subject = str(row["subject"])

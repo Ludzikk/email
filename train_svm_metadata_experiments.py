@@ -15,6 +15,8 @@ from sklearn.metrics import (
     f1_score, confusion_matrix,
 )
 
+from split_io import read_split_csv
+
 ROOT = Path(__file__).resolve().parent
 DATA_DIR = ROOT / "data" / "splits"
 RESULTS_DIR = ROOT / "results" / "final_80_20"
@@ -29,12 +31,15 @@ LENGTH = ["subject_length", "message_length", "message_word_count"]
 STYLE = ["exclamation_count", "question_count", "uppercase_ratio"]
 ALL_TEXT = LENGTH + STYLE
 SENDER = [
-    "sender_address_length", "sender_local_length", "sender_domain_length",
     "sender_domain_digit_count", "sender_domain_hyphen_count",
     "sender_address_has_digit",
 ]
+# RECEIVER = [
+#     "receiver_address_length", "receiver_local_length", "receiver_domain_length",
+#     "receiver_count", "sender_receiver_domain_match",
+#     "sender_receiver_domain_length_diff",
+# ]
 RECEIVER = [
-    "receiver_address_length", "receiver_local_length", "receiver_domain_length",
     "receiver_count", "sender_receiver_domain_match",
     "sender_receiver_domain_length_diff",
 ]
@@ -59,7 +64,7 @@ def load_split(split):
     path = DATA_DIR / f"{split}.csv"
     if not path.is_file():
         raise FileNotFoundError(f"Nie znaleziono: {path}")
-    df = pd.read_csv(path, encoding="utf-8-sig", keep_default_na=False, low_memory=False)
+    df = read_split_csv(path)
     required = {"subject", "message", "sender", "receiver", "label", "source"}
     missing = required - set(df.columns)
     if missing:

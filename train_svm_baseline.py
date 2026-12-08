@@ -17,6 +17,8 @@ from sklearn.metrics import (
 )
 from sklearn.svm import LinearSVC
 
+from split_io import read_split_csv
+
 ROOT = Path(__file__).resolve().parent
 DATA_DIR = ROOT / "data" / "splits"
 RESULTS_DIR = ROOT / "results" / "final_80_20"
@@ -28,9 +30,7 @@ def load_data(split):
     if not path.is_file():
         raise FileNotFoundError(f"Nie znaleziono pliku: {path}")
 
-    df = pd.read_csv(
-        path, encoding="utf-8-sig", keep_default_na=False, low_memory=False
-    )
+    df = read_split_csv(path)
     required = {"subject", "message", "label", "source"}
     missing = required - set(df.columns)
     if missing:

@@ -1,6 +1,8 @@
 import pandas as pd
 
-df = pd.read_csv("data/splits/combined.csv", low_memory=False)
+from split_io import read_split_csv
+
+df = read_split_csv("data/splits/combined.csv")
 
 total = len(df)
 

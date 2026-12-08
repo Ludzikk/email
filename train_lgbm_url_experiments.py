@@ -1,5 +1,6 @@
 """LightGBM: 12 eksperymentow Word/Char TF-IDF z cechami z urls_json.
 
+Wykres waznosci cech w folderze wykresy pokazuje wariant all_tekst_meta_C_url_C.
 Uruchomienie: python train_lgbm_url_experiments.py
 """
 from train_lgbm_baseline import run_experiments

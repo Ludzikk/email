@@ -21,6 +21,8 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, confusion_matrix
 
+from split_io import read_split_csv
+
 try:
     import tldextract
 except ImportError as exc:
@@ -39,18 +41,20 @@ LENGTH = ["subject_length", "message_length", "message_word_count"]
 STYLE = ["exclamation_count", "question_count", "uppercase_ratio"]
 ALL_TEXT = LENGTH + STYLE
 SENDER = [
-    "sender_address_length", "sender_local_length", "sender_domain_length",
     "sender_domain_digit_count", "sender_domain_hyphen_count", "sender_address_has_digit",
 ]
 RECEIVER = [
-    "receiver_address_length", "receiver_local_length", "receiver_domain_length",
     "receiver_count", "sender_receiver_domain_match", "sender_receiver_domain_length_diff",
 ]
 META_C = SENDER + RECEIVER
+# URL_A = [
+#     "url_count", "url_max_length", "url_avg_length", "url_https_ratio",
+#     "url_max_path_length", "url_max_query_param_count",
+# ]
 URL_A = [
-    "url_count", "url_max_length", "url_avg_length", "url_https_ratio",
-    "url_max_path_length", "url_max_query_param_count",
-]
+     "url_count", "url_max_length", "url_avg_length",
+     "url_max_path_length", "url_max_query_param_count",
+ ]
 URL_B = [
     "url_unique_domain_count", "url_max_domain_length", "url_max_subdomain_count",
     "url_max_domain_digit_count", "url_max_domain_hyphen_count", "url_has_ip_domain",
@@ -78,7 +82,7 @@ def load(name):
     path = DATA_DIR / f"{name}.csv"
     if not path.is_file():
         raise FileNotFoundError(f"Brakuje pliku: {path}")
-    df = pd.read_csv(path, encoding="utf-8-sig", keep_default_na=False, low_memory=False)
+    df = read_split_csv(path)
     required = {"subject", "message", "sender", "receiver", "source", "label", "urls_json"}
     if missing := required - set(df.columns):
         raise ValueError(f"{path.name}: brak kolumn {sorted(missing)}")
